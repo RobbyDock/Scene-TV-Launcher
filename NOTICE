@@ -68,6 +68,12 @@ The screenshots in docs/screenshots show the app's demo mode. The film and
 series artwork and the app icons in them are shown for illustration only and
 belong to their respective owners. Scene ships none of these icons.
 
+The website in site/ includes a playable demo. It shows third-party artwork and
+app icons for illustration only, and they belong to their respective owners.
+Posters, album art, lyrics and air times load from Cinemeta and MetaHub, Apple's
+iTunes Search, LRCLIB, TVmaze and the Anime Kitsu addon while the demo is open.
+The GitHub mark on the site comes from Simple Icons (CC0 1.0).
+
 Full license texts for these components are available from their respective
 projects. A copy of the GNU General Public License v3 that governs Scene is
 included in the LICENSE file at the root of this repository.

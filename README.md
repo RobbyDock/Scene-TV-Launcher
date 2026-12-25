@@ -4,6 +4,8 @@
 
 <a href="../../releases/latest"><img src=".github/assets/button-download.svg" alt="Download the APK" height="52"></a> <a href="../../releases"><img src=".github/assets/button-releases.svg" alt="All releases" height="52"></a>
 
+**[Try Scene in your browser](https://robbydock.github.io/Scene-TV-Launcher/)**
+
 ![Alpha](https://img.shields.io/badge/status-alpha-f5a623?style=flat-square) ![Android TV 8.0+](https://img.shields.io/badge/android_tv-8.0%2B-ff7a66?style=flat-square) ![Kotlin, no libraries](https://img.shields.io/badge/kotlin-no_runtime_libraries-8c62be?style=flat-square) ![No ads or tracking](https://img.shields.io/badge/ads_and_tracking-none-22b365?style=flat-square) ![License GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-555?style=flat-square) ![Unofficial](https://img.shields.io/badge/unofficial-not_affiliated_with_Stremio-555?style=flat-square)
 
 </div>
