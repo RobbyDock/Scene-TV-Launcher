@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene: a calm home screen for your TV</title>
+<meta name="description" content="Scene is a calm, ad-free home screen for Android TV and Google TV, built around Stremio. Try it here with the remote.">
+<link rel="canonical" href="https://robbydock.github.io/Scene-TV-Launcher/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Scene: a calm home screen for your TV">
+<meta property="og:description" content="Ad-free, open source and built around Stremio. Try it in your browser.">
+<meta property="og:url" content="https://robbydock.github.io/Scene-TV-Launcher/">
+<meta property="og:image" content="https://robbydock.github.io/Scene-TV-Launcher/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Scene's home screen on a TV, under the words Your TV, minus the billboard.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/Outfit.ttf" as="font" type="font/ttf" crossorigin>
+<script>document.documentElement.classList.add("js");</script>
+<style>
+@font-face { font-family: Outfit; src: url(fonts/Outfit.ttf); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url(fonts/InstrumentSerif.ttf); font-display: swap; }
+@font-face { font-family: Fraunces; src: url(fonts/Fraunces.ttf); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "DM Serif Display"; src: url(fonts/DMSerifDisplay.ttf); font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url(fonts/SpaceGrotesk.ttf); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: Manrope; src: url(fonts/Manrope.ttf); font-weight: 200 800; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --ground: #1e1623; --raised: #2c2134; --line: #493a53;
+  --text: #f8ece1; --muted: #c3b4ca; --mist: #f1ebf4; --ink: #241a2a;
+  --accent: #f43f5e; --on-accent: #241a2a;
+  --shift: -34; --duo: oklch(from var(--accent) l c calc(h + var(--shift)));
+  --edge: clamp(1.25rem, 4vw, 4rem);
+  /* The TV is as wide as the page allows, while the controls below it still fit in the window. */
+  --page: min(100vw - 2 * var(--edge), 1480px);
+  --tv: max(min(var(--page), 60rem), min(var(--page), (100svh - 14rem) * 16 / 9));
+  --surface: color-mix(in oklab, var(--ground), #fff 7%);
+}
+.dark { --ground: #000; --raised: #18121b; --line: #352b3b; --surface: #1c161f; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 400 1.0625rem/1.6 Outfit, system-ui, sans-serif; -webkit-font-smoothing: antialiased; transition: background .6s; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+h1, h2 { font-weight: 600; letter-spacing: -.03em; line-height: 1.05; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
+h3 { font-size: 1.1875rem; font-weight: 600; line-height: 1.3; }
+a { color: inherit; text-underline-offset: .2em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.icon { flex: none; width: 24px; height: 24px; fill: currentColor; }
+.page { width: max(var(--tv), min(var(--page), 1120px)); margin-inline: auto; }
+.section { padding-block: clamp(5rem, 10vw, 8.5rem); }
+.muted { color: var(--muted); }
+
+.button { display: inline-flex; align-items: center; gap: .6rem; min-height: 52px; padding: 0 1.5rem 0 1.25rem; border: 0; border-radius: 26px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; transition: filter .15s; }
+.button:hover { filter: brightness(1.1); }
+.button.quiet { background: var(--raised); color: var(--text); }
+
+/* Hero: the headline, then the TV that lights the page */
+.hero { position: relative; overflow: clip; padding-bottom: clamp(4rem, 8vw, 7rem); }
+.hero > * { position: relative; width: var(--tv); margin-inline: auto; }
+.light { position: absolute; z-index: 0; inset: 12rem auto auto 50%; width: min(1900px, 130vw); height: 62rem; transform: translateX(-50%); opacity: .25; pointer-events: none; transition: opacity 1.6s;
+  background: radial-gradient(closest-side at 36% 44%, color-mix(in oklab, var(--accent) 52%, transparent), transparent), radial-gradient(closest-side at 68% 58%, color-mix(in oklab, var(--duo) 46%, transparent), transparent); }
+.lit .light { opacity: 1; }
+.dark.lit .light { opacity: .7; }
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 84px; }
+.logo { display: inline-flex; align-items: center; gap: .65rem; font-size: 1.375rem; font-weight: 600; letter-spacing: -.02em; }
+.logo svg { width: 32px; height: 32px; }
+.logo circle { fill: none; stroke: var(--accent); stroke-width: 6; }
+.top nav { display: flex; gap: .25rem; }
+.top nav a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 .9rem; border-radius: 22px; text-decoration: none; }
+.top nav a:hover { background: #ffffff14; }
+.intro { padding: clamp(1.5rem, 4vh, 3.5rem) 0 clamp(2rem, 4.5vh, 3.25rem); }
+h1 { font-size: clamp(2.75rem, 6.1vw, 5.75rem); }
+.lead { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem 3rem; margin-top: 1.5rem; }
+.lead p { max-width: 34rem; font-size: 1.25rem; line-height: 1.5; color: var(--muted); }
+.actions { display: flex; flex: none; gap: .75rem; }
+
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tv tv" "tabs remote" "chapter remote" "how how"; gap: 1.25rem 2rem; }
+.tv { grid-area: tv; position: relative; padding: 8px; border-radius: 18px; background: #09060b; box-shadow: 0 0 0 1px #ffffff1f, 0 40px 90px -20px #000a; }
+.tv:focus-within { outline: 3px solid var(--text); outline-offset: 4px; }
+.screen { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 11px; background: #17111b; }
+.screen > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.still { object-fit: cover; transition: opacity .5s; pointer-events: none; }
+.lit .still { opacity: 0; }
+
+.bar { grid-area: tabs; container-type: inline-size; display: flex; align-items: center; gap: .75rem; }
+.fullscreen { display: grid; place-items: center; flex: none; width: 58px; height: 58px; border: 0; border-radius: 50%; background: var(--surface); }
+.fullscreen:hover { background: color-mix(in oklab, var(--surface), #fff 12%); }
+.tabs { flex: 1; min-width: 0; display: flex; gap: 4px; padding: 5px; border-radius: 29px; background: var(--surface); }
+.tabs button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px; padding: 0 .5rem; border: 0; border-radius: 24px; background: none; color: var(--muted); font-weight: 500; transition: background .2s, color .2s; }
+.tabs button:hover { color: var(--text); background: #ffffff0f; }
+.tabs [aria-selected="true"], .tabs [aria-selected="true"]:hover { background: var(--text); color: var(--ink); }
+.tabs .icon { width: 22px; height: 22px; }
+/* The bar follows the TV's width, so its labels fit the bar and not the window. */
+@container (max-width: 660px) { .tabs .icon { display: none; } }
+@container (max-width: 500px) { .tabs { gap: 0; } .tabs button { padding: 0 .4rem; } }
+
+.chapters { grid-area: chapter; }
+.chapter h2 { font-size: clamp(1.625rem, 2.4vw, 2.125rem); }
+.chapter p { max-width: 38rem; margin-top: .4rem; font-size: 1.125rem; line-height: 1.45; color: var(--muted); }
+.how { grid-area: how; max-width: 60rem; margin-top: .75rem; color: var(--muted); }
+
+/* Full screen. Phones get a gutter each side of the picture for Back and Exit. Where the browser
+   can't turn the screen, the picture is turned instead, ready for the phone to be held sideways. */
+.edge { display: none; }
+.tv.full { position: fixed; z-index: 10; inset: 0; margin: 0; width: auto; padding: 0; border-radius: 0; background: #000; box-shadow: none; outline: none; touch-action: none; overscroll-behavior: none; }
+.full .frame { --w: 100vw; --h: 100dvh; --gutter: 0px; position: absolute; top: 0; left: 0; display: flex; align-items: center; justify-content: center; width: var(--w); height: var(--h); }
+.full .screen { flex: none; width: min(var(--w) - 2 * var(--gutter), var(--h) * 16 / 9); border-radius: 0; }
+@media (hover: none) {
+  .full .frame { --gutter: 64px; }
+  .full .edge { display: grid; place-items: center; flex: 1; align-self: stretch; min-width: 0; padding: 0; border: 0; background: none; color: #ffffffb8; touch-action: manipulation; }
+  .full .edge:active { color: #fff; background: #ffffff14; }
+}
+@media (hover: none) and (orientation: portrait) {
+  .full .frame { --w: 100dvh; --h: 100vw; left: 100vw; transform-origin: 0 0; transform: rotate(90deg); }
+}
+html.locked { overflow: hidden; }
+
+/* The controls: Back, a direction pad and Home. The pad is a square of four turned by 45 degrees. */
+.remote { grid-area: remote; align-self: start; display: flex; align-items: center; gap: 1.25rem; padding: 10px 1.5rem; border-radius: 84px; background: var(--surface); }
+.remote button { position: relative; display: grid; place-items: center; padding: 0; border: 0; background: none; transition: background .15s, color .15s; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.remote .icon { pointer-events: none; }
+.pad { position: relative; flex: none; width: 148px; height: 148px; }
+.wedges { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 3px; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; transform: rotate(45deg); }
+.wedges button { background: color-mix(in oklab, var(--surface), #fff 9%); }
+.wedges .icon { width: 26px; height: 26px; transform: rotate(-45deg); }
+.wedges [data-key="ArrowUp"] .icon { translate: -5px -5px; } .wedges [data-key="ArrowRight"] .icon { translate: 5px -5px; }
+.wedges [data-key="ArrowLeft"] .icon { translate: -5px 5px; } .wedges [data-key="ArrowDown"] .icon { translate: 5px 5px; }
+.remote .ok { position: absolute; inset: 41px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px var(--surface); color: var(--on-accent); font-weight: 600; }
+.side { width: 60px; height: 60px; border-radius: 50%; }
+.remote .side { background: color-mix(in oklab, var(--surface), #fff 9%); }
+@media (hover: hover) {
+  .wedges button:hover, .remote .side:hover { background: color-mix(in oklab, var(--surface), #fff 20%); }
+  .remote .ok:hover { filter: brightness(1.1); }
+}
+.remote button.pressed, .wedges button:focus-visible { outline: 0; background: var(--text); color: var(--ink); }
+
+/* Make it yours: real controls, answered by the preview here and the TV above */
+.yours { background: var(--mist); color: var(--ink); }
+.yours .page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 3rem clamp(3rem, 7vw, 6.5rem); align-items: center; }
+.yours .muted { color: #655670; }
+.yours h2 + p { max-width: 30rem; margin-top: 1rem; font-size: 1.125rem; }
+.control { margin-top: 2rem; }
+.control h3 { display: flex; justify-content: space-between; margin-bottom: .75rem; }
+.control h3 span { font-weight: 400; color: #655670; }
+.swatches { display: grid; grid-template-columns: repeat(7, 44px); gap: 6px 10px; margin-left: -4px; }
+.swatches button { display: grid; place-items: center; width: 100%; max-width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; }
+.swatches button::before { content: ""; grid-area: 1 / 1; width: 34px; height: 34px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px #241a2a33; }
+.swatches [aria-pressed="true"]::before { box-shadow: 0 0 0 3px var(--mist), 0 0 0 5px var(--ink); }
+.swatches .icon { grid-area: 1 / 1; z-index: 1; width: 20px; height: 20px; color: var(--ink); opacity: 0; }
+.swatches [aria-pressed="true"] .icon { opacity: 1; }
+.fonts { display: flex; flex-wrap: wrap; gap: 8px; }
+.fonts button { min-height: 46px; padding: 0 1.1rem; border: 1px solid #b7a9c0; border-radius: 23px; background: none; font-size: 1.125rem; }
+.fonts button:hover { border-color: var(--ink); }
+.fonts [aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--mist); }
+.switch { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0; border: 0; background: none; text-align: left; }
+.switch b { font-size: 1.1875rem; font-weight: 600; }
+.switch i { position: relative; width: 56px; height: 32px; border-radius: 16px; background: #8f7f9a; transition: background .2s; }
+.switch i::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.switch[aria-checked="true"] i { background: var(--ink); }
+.switch[aria-checked="true"] i::after { transform: translateX(24px); }
+.preview { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 1 / .92; padding: clamp(1.5rem, 3.5vw, 3rem); border-radius: 28px; background: var(--ground); color: var(--text); transition: background .4s; }
+.preview::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 78% 18%, var(--accent), color-mix(in oklab, var(--duo) 50%, transparent) 32%, transparent 66%); opacity: .85; }
+.dark .preview::before { opacity: .6; }
+.preview > * { position: relative; }
+.preview b { font-family: var(--title, Outfit); font-weight: var(--title-weight, 700); font-size: clamp(2.5rem, 5.2vw, 4.5rem); line-height: 1; letter-spacing: -.01em; }
+.preview p { margin-top: 1rem; }
+.pills { display: flex; gap: .6rem; margin-top: 1.5rem; }
+.pills span { display: inline-flex; align-items: center; gap: .4rem; height: 50px; padding: 0 13px; border-radius: 25px; background: #ffffff1f; font-weight: 600; }
+.pills span:first-child { padding: 0 1.3rem 0 1rem; background: linear-gradient(110deg, var(--accent), var(--duo)); color: var(--on-accent); }
+
+/* Everything else */
+.more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem clamp(2rem, 5vw, 4.5rem); margin-top: 3.5rem; list-style: none; }
+.more .icon { width: 32px; height: 32px; margin-bottom: 1rem; color: var(--accent); transition: color .6s; }
+.more p { margin-top: .35rem; color: var(--muted); }
+.private { background: var(--raised); transition: background .6s; }
+.private .page { display: grid; grid-template-columns: 1fr 1.15fr; gap: 3rem clamp(3rem, 8vw, 7rem); }
+.private .page > div > p { max-width: 27rem; margin-top: 1.25rem; font-size: 1.125rem; color: var(--muted); }
+.cast div { display: grid; grid-template-columns: 24px 1fr 1fr; gap: 1rem; align-items: center; padding: .95rem 0; }
+.cast div + div { border-top: 1px solid var(--line); }
+.cast .icon { color: var(--muted); }
+.cast dt { color: var(--muted); }
+.cast dd { font-weight: 500; }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem clamp(2rem, 5vw, 4.5rem); margin: 3.5rem 0 3rem; list-style: none; counter-reset: step; }
+.steps li { counter-increment: step; }
+.steps li::before { content: counter(step); display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 1.25rem; border-radius: 50%; background: var(--raised); font-size: 1.125rem; font-weight: 600; }
+.steps p { margin-top: .35rem; color: var(--muted); }
+.command { display: flex; align-items: center; gap: .5rem; margin-top: .9rem; padding: .3rem .3rem .3rem 1rem; border-radius: 14px; background: var(--raised); }
+.command code { flex: 1; min-width: 0; font: .9375rem/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.command button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 11px; background: none; }
+.command button:hover { background: #ffffff14; }
+.finish { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; }
+.finish p { max-width: 38rem; color: var(--muted); }
+footer { padding: 2.5rem 0 3.5rem; border-top: 1px solid var(--line); font-size: .9375rem; color: var(--muted); }
+footer .page { display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem 3rem; }
+footer p + p { margin-top: .75rem; }
+footer .logo { align-self: start; color: var(--text); }
+
+html:not(.js) :is(.bar, .remote, .how, .control, .command button) { display: none; }
+html:not(.js) .stage { grid-template-areas: "tv tv" "chapter chapter"; }
+html:not(.js) .chapters { display: grid; gap: 2rem; }
+html:not(.js) .chapters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+
+@media (hover: none) { .keys { display: none; } }
+@media (hover: hover) { .how .touch { display: none; } }
+/* A phone on its side: the whole TV fits, the controls follow below. */
+@media (max-height: 500px) { :root { --tv: min(var(--page), (100svh - 1.5rem) * 16 / 9); } }
+@media (max-width: 1000px) {
+  .hero > *, .page { width: var(--page); }
+  .stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tv" "tabs" "remote" "chapter" "how"; }
+  .remote { justify-self: center; }
+  .more, .steps { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 820px) {
+  .yours .page, .private .page, footer .page { grid-template-columns: minmax(0, 1fr); }
+  .lead, .finish { flex-direction: column; align-items: flex-start; }
+  .preview { grid-row: 1; aspect-ratio: 1.25; }
+}
+@media (max-width: 560px) {
+  .top nav a:first-child { display: none; }
+  .tv { width: 100vw; margin-inline: calc(50% - 50vw); padding: 0; border-radius: 0; }
+  .screen { border-radius: 0; }
+  .tabs button { flex-basis: 0; min-height: 44px; }
+  .tabs span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tabs button .icon { display: block; width: 24px; height: 24px; }
+  .fullscreen { width: 54px; height: 54px; }
+  .stage { row-gap: .9rem; }
+  .lead p { font-size: 1.125rem; }
+  .remote { gap: 14px; padding: 7px 12px; }
+  .pad { width: 118px; height: 118px; }
+  .wedges .icon { width: 22px; height: 22px; }
+  .remote .ok { inset: 33px; box-shadow: 0 0 0 4px var(--surface); font-size: .9375rem; }
+  .side { width: 48px; height: 48px; }
+  .actions { flex-wrap: wrap; }
+  .swatches { grid-template-columns: repeat(7, 1fr); gap: 6px 0; }
+  .more, .steps { grid-template-columns: 1fr; gap: 2.25rem; }
+  .cast div { grid-template-columns: 24px 1fr; gap: .1rem 1rem; }
+  .cast .icon { grid-row: span 2; }
+}
+@media (max-width: 360px) {
+  .bar { gap: 6px; }
+  .tabs { gap: 0; padding: 4px; }
+}
+@media (max-height: 500px) and (max-width: 1000px) {
+  .tv:not(.full) { width: var(--tv); margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true">
+  <path id="i-account_circle" d="M234-276q51-39 114-61.5T480-360q69 0 132 22.5T726-276q35-41 54.5-93T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 59 19.5 111t54.5 93Zm146.5-204.5Q340-521 340-580t40.5-99.5Q421-720 480-720t99.5 40.5Q620-639 620-580t-40.5 99.5Q539-440 480-440t-99.5-40.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/>
+  <path id="i-backup" d="M260-160q-91 0-155.5-63T40-377q0-78 47-139t123-78q25-92 100-149t170-57q117 0 198.5 81.5T760-520q69 8 114.5 59.5T920-340q0 75-52.5 127.5T740-160H520v-286l36 35q11 11 27.5 11t28.5-12q11-11 11-28t-11-28L508-572q-12-12-28-12t-28 12L348-468q-11 11-11.5 27.5T348-412q11 11 27.5 11.5T404-411l36-35v286H260Z"/>
+  <path id="i-bedtime" d="M484-80q-84 0-157.5-32t-128-86.5Q144-253 112-326.5T80-484q0-132 77.5-238T361-868q17-5 31 5t12 27q-7 88 23.5 169.5T521-522q63 63 145 94t170 24q17-2 26.5 13t4.5 32q-40 125-145.5 202T484-80Z"/>
+  <path id="i-check" d="m382-354 339-339q12-12 28-12t28 12q12 12 12 28.5T777-636L410-268q-12 12-28 12t-28-12L182-440q-12-12-11.5-28.5T183-497q12-12 28.5-12t28.5 12l142 143Z"/>
+  <path id="i-child_care" d="M584-502q19 0 32-13t13-32q0-19-13-32t-32-13q-19 0-32 13t-13 32q0 19 13 32t32 13Zm-209 0q19 0 32-13t13-32q0-19-13-32t-32-13q-19 0-32 13t-13 32q0 19 13 32t32 13Zm105 216q54 0 101-29t73-80H306q26 51 73 80t101 29Zm0 166q-74 0-139.5-28.5T226-226q-49-49-77.5-114.5T120-480q0-74 28.5-139.5T226-734q49-49 114.5-77.5T480-840q74 0 139.5 28.5T734-734q49 49 77.5 114.5T840-480q0 74-28.5 139.5T734-226q-49 49-114.5 77.5T480-120Zm15-518q29 0 44-8.5t15-24.5q0-9-6.5-14.5T530-691q-7 0-15 1.5t-20 1.5q-25 0-41.5-16.5T437-746q0-10 1.5-20.5T442-784q-14 2-26 4.5t-26 7.5q-2 5-2.5 12.5T387-746q0 46 31 77t77 31Z"/>
+  <path id="i-close" d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/>
+  <path id="i-content_copy" d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-520q0-17 11.5-28.5T160-720q17 0 28.5 11.5T200-680v520h400q17 0 28.5 11.5T640-120q0 17-11.5 28.5T600-80H200Zm160-240v-480 480Z"/>
+  <path id="i-download" d="M480-337q-8 0-15-2.5t-13-8.5L308-492q-12-12-11.5-28t11.5-28q12-12 28.5-12.5T365-549l75 75v-286q0-17 11.5-28.5T480-800q17 0 28.5 11.5T520-760v286l75-75q12-12 28.5-11.5T652-548q11 12 11.5 28T652-492L508-348q-6 6-13 8.5t-15 2.5ZM240-160q-33 0-56.5-23.5T160-240v-80q0-17 11.5-28.5T200-360q17 0 28.5 11.5T240-320v80h480v-80q0-17 11.5-28.5T760-360q17 0 28.5 11.5T800-320v80q0 33-23.5 56.5T720-160H240Z"/>
+  <path id="i-event_upcoming" d="M760-80H640q-17 0-28.5-11.5T600-120q0-17 11.5-28.5T640-160h120v-400H200v120q0 17-11.5 28.5T160-400q-17 0-28.5-11.5T120-440v-280q0-33 23.5-56.5T200-800h40v-40q0-17 11.5-28.5T280-880q17 0 28.5 11.5T320-840v40h320v-40q0-17 11.5-28.5T680-880q17 0 28.5 11.5T720-840v40h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80Zm-393-80H80q-17 0-28.5-11.5T40-200q0-17 11.5-28.5T80-240h287l-75-76q-11-11-11.5-27.5T292-372q11-11 28-11t28 11l144 144q12 12 12 28t-12 28L348-28q-11 11-27.5 11.5T292-28q-11-11-11-28t11-28l75-76ZM200-640h560v-80H200v80Zm0 0v-80 80Z"/>
+  <path id="i-expand_less" d="M480-529 324-373q-11 11-28 11t-28-11q-11-11-11-28t11-28l184-184q6-6 13-8.5t15-2.5q8 0 15 2.5t13 8.5l184 184q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-529Z"/>
+  <path id="i-expand_more" d="M465-364.5q-7-2.5-13-8.5L268-557q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-373q-6 6-13 8.5t-15 2.5q-8 0-15-2.5Z"/>
+  <path id="i-fullscreen" d="M200-200h80q17 0 28.5 11.5T320-160q0 17-11.5 28.5T280-120H160q-17 0-28.5-11.5T120-160v-120q0-17 11.5-28.5T160-320q17 0 28.5 11.5T200-280v80Zm560 0v-80q0-17 11.5-28.5T800-320q17 0 28.5 11.5T840-280v120q0 17-11.5 28.5T800-120H680q-17 0-28.5-11.5T640-160q0-17 11.5-28.5T680-200h80ZM200-760v80q0 17-11.5 28.5T160-640q-17 0-28.5-11.5T120-680v-120q0-17 11.5-28.5T160-840h120q17 0 28.5 11.5T320-800q0 17-11.5 28.5T280-760h-80Zm560 0h-80q-17 0-28.5-11.5T640-800q0-17 11.5-28.5T680-840h120q17 0 28.5 11.5T840-800v120q0 17-11.5 28.5T800-640q-17 0-28.5-11.5T760-680v-80Z"/>
+  <path id="i-github" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+  <path id="i-home" d="M160-200v-360q0-19 8.5-36t23.5-28l240-180q21-16 48-16t48 16l240 180q15 11 23.5 28t8.5 36v360q0 33-23.5 56.5T720-120H600q-17 0-28.5-11.5T560-160v-200q0-17-11.5-28.5T520-400h-80q-17 0-28.5 11.5T400-360v200q0 17-11.5 28.5T360-120H240q-33 0-56.5-23.5T160-200Z"/>
+  <path id="i-info" d="M508.5-291.5Q520-303 520-320v-160q0-17-11.5-28.5T480-520q-17 0-28.5 11.5T440-480v160q0 17 11.5 28.5T480-280q17 0 28.5-11.5Zm0-320Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/>
+  <path id="i-keyboard_arrow_left" d="m432-480 156 156q11 11 11 28t-11 28q-11 11-28 11t-28-11L348-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l184-184q11-11 28-11t28 11q11 11 11 28t-11 28L432-480Z"/>
+  <path id="i-keyboard_arrow_right" d="M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z"/>
+  <path id="i-lyrics" d="M280-400h80q17 0 28.5-11.5T400-440q0-17-11.5-28.5T360-480h-80q-17 0-28.5 11.5T240-440q0 17 11.5 28.5T280-400Zm480-80q-50 0-85-35t-35-85q0-50 35-85t85-35q11 0 21 2t19 5v-167q0-17 11.5-28.5T840-920h80q17 0 28.5 11.5T960-880q0 17-11.5 28.5T920-840h-40v240q0 50-35 85t-85 35Zm-480-40h200q17 0 28.5-11.5T520-560q0-17-11.5-28.5T480-600H280q-17 0-28.5 11.5T240-560q0 17 11.5 28.5T280-520Zm0-120h200q17 0 28.5-11.5T520-680q0-17-11.5-28.5T480-720H280q-17 0-28.5 11.5T240-680q0 17 11.5 28.5T280-640Zm-40 400-92 92q-19 19-43.5 8.5T80-177v-623q0-33 23.5-56.5T160-880h440q31 0 54.5 19t23.5 49q0 14-6.5 25T654-769q-44 27-69 72t-25 97q0 54 26.5 100t73.5 73q22 13 35 34.5t13 47.5q0 45-31.5 75T600-240H240Z"/>
+  <path id="i-more_horiz" d="M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z"/>
+  <path id="i-movie" d="m160-800 65 130q7 14 20 22t28 8q30 0 46-25.5t2-52.5l-41-82h80l65 130q7 14 20 22t28 8q30 0 46-25.5t2-52.5l-41-82h80l65 130q7 14 20 22t28 8q30 0 46-25.5t2-52.5l-41-82h120q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800Z"/>
+  <path id="i-partly_cloudy_day" d="m734-169-56-57q-11-12-11-28.5t11-27.5q11-11 27.5-11t28.5 11l57 56q12 12 12 28.5T791-169q-12 12-28.5 12T734-169Zm-494 9q-66 0-113-47T80-320q0-66 47-113t113-47q48 0 88.5 26t58.5 71l10 23h24q42 0 70.5 29t28.5 71q0 42-29 71t-71 29H240Zm359-112q-4-63-45.5-109T449-438q-31-54-83.5-85.5T250-560q26-73 89-116.5T480-720q100 0 170 70t70 170q0 65-32 120.5T599-272Zm201-168q-17 0-28.5-11.5T760-480q0-17 11.5-28.5T800-520h80q17 0 28.5 11.5T920-480q0 17-11.5 28.5T880-440h-80ZM226-678l-57-57q-11-11-11-28t11-28q12-12 28.5-12t28.5 12l56 57q11 12 11 28.5T282-678q-11 11-28 11t-28-11Zm452 0q-11-11-11-27.5t11-28.5l56-57q12-12 28.5-12t28.5 12q11 11 11 28t-11 28l-57 57q-11 11-28 11t-28-11Zm-226.5-93.5Q440-783 440-800v-80q0-17 11.5-28.5T480-920q17 0 28.5 11.5T520-880v80q0 17-11.5 28.5T480-760q-17 0-28.5-11.5Z"/>
+  <path id="i-play_arrow" d="M320-273v-414q0-17 12-28.5t28-11.5q5 0 10.5 1.5T381-721l326 207q9 6 13.5 15t4.5 19q0 10-4.5 19T707-446L381-239q-5 3-10.5 4.5T360-233q-16 0-28-11.5T320-273Z"/>
+  <path id="i-search" d="M380-320q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l224 224q11 11 11 28t-11 28q-11 11-28 11t-28-11L532-372q-30 24-69 38t-83 14Zm0-80q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/>
+  <path id="i-storage" d="M200-160q-33 0-56.5-23.5T120-240q0-33 23.5-56.5T200-320h560q33 0 56.5 23.5T840-240q0 33-23.5 56.5T760-160H200Zm0-480q-33 0-56.5-23.5T120-720q0-33 23.5-56.5T200-800h560q33 0 56.5 23.5T840-720q0 33-23.5 56.5T760-640H200Zm0 240q-33 0-56.5-23.5T120-480q0-33 23.5-56.5T200-560h560q33 0 56.5 23.5T840-480q0 33-23.5 56.5T760-400H200Zm68.5-291.5Q280-703 280-720t-11.5-28.5Q257-760 240-760t-28.5 11.5Q200-737 200-720t11.5 28.5Q223-680 240-680t28.5-11.5Zm0 240Q280-463 280-480t-11.5-28.5Q257-520 240-520t-28.5 11.5Q200-497 200-480t11.5 28.5Q223-440 240-440t28.5-11.5Zm0 240Q280-223 280-240t-11.5-28.5Q257-280 240-280t-28.5 11.5Q200-257 200-240t11.5 28.5Q223-200 240-200t28.5-11.5Z"/>
+  <path id="i-undo" d="M320-200q-17 0-28.5-11.5T280-240q0-17 11.5-28.5T320-280h244q63 0 109.5-40T720-420q0-60-46.5-100T564-560H312l76 76q11 11 11 28t-11 28q-11 11-28 11t-28-11L188-572q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l144-144q11-11 28-11t28 11q11 11 11 28t-11 28l-76 76h252q97 0 166.5 63T800-420q0 94-69.5 157T564-200H320Z"/>
+  <path id="i-update" d="M480-120q-75 0-140.5-28.5t-114-77q-48.5-48.5-77-114T120-480q0-75 28.5-140.5t77-114q48.5-48.5 114-77T480-840q82 0 155.5 35T760-706v-54q0-17 11.5-28.5T800-800q17 0 28.5 11.5T840-760v160q0 17-11.5 28.5T800-560H640q-17 0-28.5-11.5T600-600q0-17 11.5-28.5T640-640h70q-41-56-101-88t-129-32q-117 0-198.5 81.5T200-480q0 117 81.5 198.5T480-200q95 0 170-57t99-147q5-16 18-24t29-6q17 2 27 14.5t6 27.5q-29 119-126 195.5T480-120Zm40-376 100 100q11 11 11 28t-11 28q-11 11-28 11t-28-11L452-452q-6-6-9-13.5t-3-15.5v-159q0-17 11.5-28.5T480-680q17 0 28.5 11.5T520-640v144Z"/>
+  <path id="i-view_agenda" d="M200-520q-33 0-56.5-23.5T120-600v-160q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v160q0 33-23.5 56.5T760-520H200Zm0 400q-33 0-56.5-23.5T120-200v-160q0-33 23.5-56.5T200-440h560q33 0 56.5 23.5T840-360v160q0 33-23.5 56.5T760-120H200Z"/>
+  <path id="i-visibility_off" d="M764-84 624-222q-35 11-71 16.5t-73 5.5q-134 0-245-72T61-462q-5-9-7.5-18.5T51-500q0-10 2.5-19.5T61-538q22-39 47-76t58-66l-83-84q-11-11-11-27.5T84-820q11-11 28-11t28 11l680 680q11 11 11.5 27.5T820-84q-11 11-28 11t-28-11ZM480-320q11 0 21-1t20-4L305-541q-3 10-4 20t-1 21q0 75 52.5 127.5T480-320Zm0-480q134 0 245.5 72.5T900-537q5 8 7.5 17.5T910-500q0 10-2 19.5t-7 17.5q-19 37-42.5 70T806-331q-14 14-33 13t-33-15l-80-80q-7-7-9-16.5t1-19.5q4-13 6-25t2-26q0-75-52.5-127.5T480-680q-14 0-26 2t-25 6q-10 3-20 1t-17-9l-33-33q-19-19-12.5-44t31.5-32q25-5 50.5-8t51.5-3Zm79 226q11 13 18.5 28.5T587-513q1 8-6 11t-13-3l-82-82q-6-6-2.5-13t11.5-7q19 2 35 10.5t29 22.5Z"/>
+</svg>
+<main>
+  <section class="hero" id="hero">
+    <div class="light" aria-hidden="true"></div>
+    <header class="top">
+      <span class="logo"><svg viewBox="28 28 52 52" aria-hidden="true"><circle cx="54" cy="54" r="22"/><path fill="#f8ece1" d="M48 43.5v21L65 54Z"/></svg> Scene</span>
+      <nav aria-label="Main">
+        <a href="#install">Install</a>
+        <a href="https://github.com/RobbyDock/Scene-TV-Launcher"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg> GitHub</a>
+      </nav>
+    </header>
+    <div class="intro">
+      <h1>Your TV, minus the billboard.</h1>
+      <div class="lead">
+        <p>Scene is a calm, ad-free home screen for Android TV and Google TV, built around Stremio.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/RobbyDock/Scene-TV-Launcher/releases/latest"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-download"/></svg> Get the alpha</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="tv" id="tv">
+        <div class="frame" id="frame">
+        <button type="button" class="edge" id="fullBack" aria-label="Back"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-undo"/></svg></button>
+        <div class="screen">
+          <iframe id="demo" title="Playable Scene demo" hidden></iframe>
+          <img class="still" id="still" src="home.webp" fetchpriority="high" width="1600" height="900" alt="Scene's home screen: a large title with a Play button, and a Continue watching row below it.">
+        </div>
+        <button type="button" class="edge" id="fullExit" aria-label="Exit full screen"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+      </div>
+      <div class="bar">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Explore Scene">
+        <button type="button" role="tab" id="tab0" aria-controls="chapter0" aria-selected="true"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-home"/></svg> <span>Home</span></button>
+        <button type="button" role="tab" id="tab1" aria-controls="chapter1" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-search"/></svg> <span>Search</span></button>
+        <button type="button" role="tab" id="tab2" aria-controls="chapter2" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-lyrics"/></svg> <span>Music</span></button>
+        <button type="button" role="tab" id="tab3" aria-controls="chapter3" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-account_circle"/></svg> <span>Profiles</span></button>
+        <button type="button" role="tab" id="tab4" aria-controls="chapter4" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-bedtime"/></svg> <span>Screensaver</span></button>
+      </div>
+      <button type="button" class="fullscreen" id="full" aria-label="Full screen" title="Full screen"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-fullscreen"/></svg></button>
+      </div>
+      <div class="remote" id="remote" role="group" aria-label="TV remote">
+        <button type="button" class="side" data-key="Escape" aria-label="Back" title="Back"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-undo"/></svg></button>
+        <div class="pad">
+          <div class="wedges">
+            <button type="button" data-key="ArrowUp" aria-label="Up"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-expand_less"/></svg></button>
+            <button type="button" data-key="ArrowRight" aria-label="Right"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-keyboard_arrow_right"/></svg></button>
+            <button type="button" data-key="ArrowLeft" aria-label="Left"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-keyboard_arrow_left"/></svg></button>
+            <button type="button" data-key="ArrowDown" aria-label="Down"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-expand_more"/></svg></button>
+          </div>
+          <button type="button" data-key="Enter" class="ok" aria-label="OK, hold for options">OK</button>
+        </div>
+        <button type="button" class="side" data-key="Home" aria-label="Home" title="Home"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-home"/></svg></button>
+      </div>
+      <div class="chapters">
+          <div class="chapter" role="tabpanel" id="chapter0" aria-labelledby="tab0">
+            <h2>Pick up where you fell asleep.</h2>
+            <p>What you're watching gets the whole screen. One press and it's playing.</p>
+          </div>
+          <div class="chapter" role="tabpanel" id="chapter1" aria-labelledby="tab1">
+            <h2>Find it before the popcorn's gone.</h2>
+            <p>Search Stremio's catalogue from the sofa. If your remote has a microphone, just say it.</p>
+          </div>
+          <div class="chapter" role="tabpanel" id="chapter2" aria-labelledby="tab2">
+            <h2>Sing the right words, for once.</h2>
+            <p>Synced lyrics and a visualizer turn the TV into the best seat at the concert.</p>
+          </div>
+          <div class="chapter" role="tabpanel" id="chapter3" aria-labelledby="tab3">
+            <h2>Everyone gets a Home.</h2>
+            <p>Up to eight profiles, each with its own accent, picture and optional D-pad passcode.</p>
+          </div>
+          <div class="chapter" role="tabpanel" id="chapter4" aria-labelledby="tab4">
+            <h2>Do nothing, beautifully.</h2>
+            <p>Artwork from what you're watching drifts in, while the clock moves from corner to corner. Any button wakes it.</p>
+          </div>
+      </div>
+      <p class="how">The buttons work. This is Scene's home screen rebuilt for the browser, running on demo data, so apps won't actually open. Hold OK for options.<span class="touch"> Tap the TV to go full screen and use your fingers.</span><span class="keys"> Or click the TV and use your arrow keys, Enter and Esc.</span></p>
+    </div>
+  </section>
+
+  <section class="yours section">
+    <div class="page">
+      <div>
+        <h2>Direct your own Scene.</h2>
+        <p class="muted">Every profile keeps its own look. Try one here, and the TV above changes with it.</p>
+        <div class="control">
+          <h3 id="accentLabel">Accent colour <span id="accentName">Rose</span></h3>
+          <div class="swatches" id="swatches" role="group" aria-labelledby="accentLabel"></div>
+        </div>
+        <div class="control">
+          <h3 id="fontLabel">Title font</h3>
+          <div class="fonts" id="fonts" role="group" aria-labelledby="fontLabel"></div>
+        </div>
+        <div class="control">
+          <button type="button" class="switch" id="dark" role="switch" aria-checked="true"><b>True Dark</b><i></i></button>
+        </div>
+      </div>
+      <div class="preview" aria-hidden="true">
+        <b>The Long Weekend</b>
+        <p>A film you'll finish this time.</p>
+        <div class="pills"><span><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-play_arrow"/></svg> Resume</span><span><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-info"/></svg></span><span><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-more_horiz"/></svg></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="page">
+      <h2>And the rest of the evening.</h2>
+      <ul class="more">
+        <li><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-event_upcoming"/></svg><h3>Coming up</h3><p>The next episode of each series you follow, at the time it airs where you are.</p></li>
+        <li><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-movie"/></svg><h3>Your library</h3><p>Your saved films and series in a row on Home, with a full screen to browse and sort.</p></li>
+        <li><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-view_agenda"/></svg><h3>App rows</h3><p>Pin what you use and build your own rows. The rest wait in All apps.</p></li>
+        <li><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-child_care"/></svg><h3>Kids profiles</h3><p>No Spotlight and no Settings. Leaving one takes a passcode.</p></li>
+        <li><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-partly_cloudy_day"/></svg><h3>Clock and weather</h3><p>A forecast for where you are, or for any city you pick.</p></li>
+        <li><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-backup"/></svg><h3>Backup</h3><p>Export each profile's settings to one file, and restore it later.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="private section">
+    <div class="page">
+      <div>
+        <h2>Nobody watches you watch.</h2>
+        <p>Scene has no server of its own and doesn't track you. It talks to these services directly while it's on screen, and stops when it's not.</p>
+      </div>
+      <dl class="cast">
+        <div><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-movie"/></svg><dt>Films and shows</dt><dd>Stremio and Cinemeta</dd></div>
+        <div><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-event_upcoming"/></svg><dt>Episode air times</dt><dd>TVmaze and Kitsu</dd></div>
+        <div><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-storage"/></svg><dt>Your own server, experimental</dt><dd>Jellyfin and Plex</dd></div>
+        <div><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-partly_cloudy_day"/></svg><dt>Weather</dt><dd>Open-Meteo</dd></div>
+        <div><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-lyrics"/></svg><dt>Song lyrics</dt><dd>LRCLIB</dd></div>
+        <div><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-update"/></svg><dt>Update checks</dt><dd>GitHub</dd></div>
+        <div><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-visibility_off"/></svg><dt>Ads</dt><dd>Nobody</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="install">
+    <div class="page">
+      <h2>Get it on your TV.</h2>
+      <ol class="steps">
+        <li><h3>Download</h3><p>Get the Scene APK from the <a href="https://github.com/RobbyDock/Scene-TV-Launcher/releases/latest">newest release</a>.</p></li>
+        <li><h3>Install</h3><p>Open it with a file manager on your TV, or send it from a computer:</p>
+          <div class="command"><code id="command">adb install -r scene.apk</code><button type="button" id="copy" aria-label="Copy command"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-content_copy"/></svg></button></div><p id="copied" role="status"></p></li>
+        <li><h3>Make it Home</h3><p>Press Home on your remote and pick Scene.</p></li>
+      </ol>
+      <div class="finish">
+        <p>You need Android 8.0 or later and 1 GB of memory. Scene is an alpha, so expect rough edges, and export your settings before you update.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/RobbyDock/Scene-TV-Launcher/releases/latest"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-download"/></svg> Get the alpha</a>
+          <a class="button quiet" href="https://github.com/RobbyDock/Scene-TV-Launcher/issues">Report a problem</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="page">
+    <span class="logo"><svg viewBox="28 28 52 52" aria-hidden="true"><circle cx="54" cy="54" r="22"/><path fill="#f8ece1" d="M48 43.5v21L65 54Z"/></svg> Scene</span>
+    <div>
+      <p>Open source under GPL-3.0. Scene is unofficial, and is not made by or affiliated with Stremio or Google.</p>
+      <p>Posters, album art, lyrics and air times in the demo load from Stremio's catalogue, Apple, LRCLIB and TVmaze, so those services see your visit. Artwork and logos belong to their owners.</p>
+      <p>This page uses no cookies or analytics.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const root = document.documentElement, demo = $("demo"), tabs = [...$("tabs").children];
+// What each tab asks the demo to show.
+const chapters = ["home", "search", "music", "profiles", "dream"];
+let current = 0, ready = false;
+
+function send(message) {
+  if (ready) demo.contentWindow.postMessage(message, location.origin);
+}
+function select(next) {
+  current = (next + tabs.length) % tabs.length;
+  tabs.forEach((tab, i) => {
+    tab.setAttribute("aria-selected", i === current);
+    tab.tabIndex = i === current ? 0 : -1;
+    $("chapter" + i).hidden = i !== current;
+  });
+}
+function show(next, focus) {
+  select(next);
+  send({ type: "chapter", id: chapters[current] });
+  if (focus) tabs[current].focus();
+}
+tabs.forEach((tab, i) => tab.addEventListener("click", () => show(i)));
+$("tabs").addEventListener("keydown", event => {
+  const next = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: tabs.length - 1 }[event.key];
+  if (next === undefined) return;
+  event.preventDefault();
+  show(next, true);
+});
+
+// The remote. A held arrow repeats, and a held OK opens options, as on a TV.
+let held = null, repeat = 0;
+function press(button) {
+  release();
+  const key = button.dataset.key;
+  held = button;
+  button.classList.add("pressed");
+  if (key === "Home") select(0);
+  send({ type: "key", key, phase: "down" });
+  if (key.startsWith("Arrow")) repeat = setTimeout(function again() {
+    send({ type: "key", key, phase: "down" });
+    repeat = setTimeout(again, 130);
+  }, 420);
+}
+function release() {
+  clearTimeout(repeat);
+  if (!held) return;
+  held.classList.remove("pressed");
+  send({ type: "key", key: held.dataset.key, phase: "up" });
+  held = null;
+}
+$("remote").querySelectorAll("button").forEach(button => {
+  button.addEventListener("pointerdown", event => {
+    if (event.button) return;
+    // Takes focus back from the TV, so a phone keyboard closes.
+    button.focus({ preventScroll: true });
+    press(button);
+  });
+  button.addEventListener("pointerleave", release);
+  button.addEventListener("contextmenu", event => event.preventDefault());
+  button.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    if (!event.repeat) press(button);
+  });
+  button.addEventListener("keyup", event => { if (event.key === "Enter" || event.key === " ") release(); });
+  button.addEventListener("blur", release);
+  // Screen readers and voice control click without a pointer.
+  button.addEventListener("click", event => { if (!event.detail) { press(button); release(); } });
+});
+addEventListener("pointerup", release);
+addEventListener("pointercancel", release);
+
+// Full screen, where the picture also takes touch. iPhones have no such mode for a page element,
+// so there the TV simply covers the page.
+const tv = $("tv");
+const isFull = () => tv.classList.contains("full");
+function setFull(on) {
+  if (on === isFull()) return;
+  tv.classList.toggle("full", on);
+  root.classList.toggle("locked", on);
+  // Everything else on the page rests while the TV covers it.
+  for (let part = tv; part !== document.body; part = part.parentElement) {
+    for (const other of part.parentElement.children) if (other !== part) other.inert = on;
+  }
+  send({ type: "touch", on });
+  if (on) demo.focus(); else $("full").focus({ preventScroll: true });
+}
+async function enterFull() {
+  if (!ready) return;
+  setFull(true);
+  try {
+    await tv.requestFullscreen({ navigationUI: "hide" });
+    // Lets Esc stay Back on a keyboard. Holding it leaves full screen.
+    navigator.keyboard?.lock?.(["Escape"]);
+    if (matchMedia("(hover: none)").matches) await screen.orientation.lock("landscape");
+  } catch {
+    // Not every browser has these. The picture still covers the page, turned if needed.
+  }
+}
+function exitFull() {
+  if (document.fullscreenElement) document.exitFullscreen(); else setFull(false);
+}
+$("full").addEventListener("click", enterFull);
+$("fullExit").addEventListener("click", exitFull);
+$("fullBack").addEventListener("click", () => {
+  send({ type: "key", key: "Escape", phase: "down" });
+  send({ type: "key", key: "Escape", phase: "up" });
+  demo.focus();
+});
+document.addEventListener("fullscreenchange", () => {
+  if (document.fullscreenElement) return;
+  navigator.keyboard?.unlock?.();
+  setFull(false);
+});
+
+// The look. The demo and this page keep each other in step, whichever one changes it.
+const accents = [["Coral", "#FF7A66"], ["Rose", "#F43F5E"], ["Orange", "#F97316"], ["Amber", "#F59E0B"], ["Lime", "#84CC16"], ["Fern", "#41C72C"], ["Green", "#22C55E"],
+  ["Teal", "#14B8A6"], ["Sky", "#0EA5E9"], ["Blue", "#3D8BFF"], ["Indigo", "#6366F1"], ["Violet", "#A855F7"], ["Magenta", "#D946A6"], ["Slate", "#64748B"],
+  ["Blush", "#FDA4AF"], ["Peach", "#FDBA74"], ["Butter", "#FDE047"], ["Mint", "#86EFAC"], ["Aqua", "#5EEAD4"], ["Ice", "#7DD3FC"], ["Lavender", "#C4B5FD"]];
+const fonts = [["Outfit", 700], ["Instrument Serif", 400], ["Fraunces", 600], ["DM Serif Display", 400], ["Space Grotesk", 700], ["Manrope", 800]];
+const look = { accent: "#F43F5E", dark: true, font: 0 };
+
+function isLight(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
+  return .2126 * r + .7152 * g + .0722 * b > .19;
+}
+// The second colour of a gradient turns the same way as the app's.
+function isWarm(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  return r >= g && r >= b;
+}
+function paint() {
+  root.style.setProperty("--accent", look.accent);
+  root.style.setProperty("--on-accent", isLight(look.accent) ? "#241a2a" : "#fff");
+  root.style.setProperty("--shift", isWarm(look.accent) ? -34 : 45);
+  root.style.setProperty("--title", `"${fonts[look.font][0]}"`);
+  root.style.setProperty("--title-weight", fonts[look.font][1]);
+  root.classList.toggle("dark", look.dark);
+  $("dark").setAttribute("aria-checked", look.dark);
+  accents.forEach(([name, hex], i) => {
+    $("swatches").children[i].setAttribute("aria-pressed", hex === look.accent);
+    if (hex === look.accent) $("accentName").textContent = name;
+  });
+  fonts.forEach((_, i) => $("fonts").children[i].setAttribute("aria-pressed", i === look.font));
+}
+function pick(change) {
+  Object.assign(look, change);
+  paint();
+  send({ type: "style", ...look });
+}
+function option(parent, label, run) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.addEventListener("click", run);
+  button.append(label);
+  parent.append(button);
+  return button;
+}
+for (const [name, hex] of accents) {
+  const button = option($("swatches"), "", () => pick({ accent: hex }));
+  button.innerHTML = '<svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><use href="#i-check"/></svg>';
+  button.ariaLabel = button.title = name;
+  button.style.setProperty("--c", hex);
+}
+fonts.forEach(([name], i) => option($("fonts"), name, () => pick({ font: i })));
+$("dark").addEventListener("click", () => pick({ dark: !look.dark }));
+// The other typefaces only load once their samples are close.
+new IntersectionObserver((entries, observer) => {
+  if (!entries.some(entry => entry.isIntersecting)) return;
+  observer.disconnect();
+  fonts.forEach(([name], i) => { $("fonts").children[i].style.fontFamily = `"${name}"`; });
+}, { rootMargin: "400px" }).observe($("fonts"));
+paint();
+
+$("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("command").textContent);
+    $("copied").textContent = "Command copied";
+    $("copy").querySelector("use").setAttribute("href", "#i-check");
+  } catch {
+    $("copied").textContent = "Couldn't copy. Select the command instead.";
+  }
+  setTimeout(() => {
+    $("copied").textContent = "";
+    $("copy").querySelector("use").setAttribute("href", "#i-content_copy");
+  }, 2000);
+});
+
+addEventListener("message", event => {
+  if (event.source !== demo.contentWindow || event.origin !== location.origin || !event.data) return;
+  const { type, accent, dark, font } = event.data;
+  if (type === "theme" && ready && accents.some(([, hex]) => hex === accent) && fonts[font]) {
+    Object.assign(look, { accent, dark: dark === true, font });
+    paint();
+  }
+  if (type === "tap" && !isFull()) enterFull();
+  if (type !== "ready") return;
+  ready = true;
+  // Choices made while the demo was loading.
+  send({ type: "style", ...look });
+  if (current) show(current);
+  $("hero").classList.add("lit");
+  root.classList.add("lit");
+  $("still").alt = "";
+});
+
+select(0);
+function loadDemo() {
+  demo.hidden = false;
+  demo.src = "demo/";
+}
+if (document.readyState === "complete") loadDemo(); else addEventListener("load", loadDemo);
+</script>
+</body>
+</html>
